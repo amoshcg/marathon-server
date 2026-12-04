@@ -1,0 +1,39 @@
+# /etc/netplan/00-router.yaml
+# Substitua os marcadores (WAN_CABO, WAN_WIFI, LAN_PORTA1...) pelos nomes das suas interfaces.
+network:
+  version: 2
+  renderer: networkd
+  ethernets:
+    WAN_CABO:                    # WAN principal (cabo)
+      dhcp4: true
+      dhcp6: true
+      dhcp4-overrides:
+        route-metric: 100
+      dhcp6-overrides:           # obrigatório: mesma métrica no IPv4 e no IPv6
+        route-metric: 100
+    LAN_PORTA1: { optional: true }
+    LAN_PORTA2: { optional: true }  # apague as portas que você não tem
+  wifis:                         # apague este bloco se não houver WAN Wi-Fi
+    WAN_WIFI:                    # WAN de reserva (Wi-Fi)
+      optional: true
+      dhcp4: true
+      dhcp4-overrides:
+        route-metric: 600
+      access-points:
+        "NOME_DA_REDE":
+          password: "SENHA_DA_REDE"   # WPA2/WPA3 Personal
+          # Para WPA2-Enterprise (PEAP), troque a linha acima por:
+          # auth:
+          #   key-management: eap
+          #   method: peap
+          #   phase2-auth: MSCHAPV2     # em MAIÚSCULAS
+          #   identity: "USUARIO"
+          #   password: "SENHA"
+  bridges:
+    br0:                         # LAN: portas de cabo + AP Wi-Fi (o hostapd adiciona o AP)
+      interfaces: [LAN_PORTA1, LAN_PORTA2]
+      addresses: [192.168.50.1/24]
+      ignore-carrier: true
+      parameters:
+        stp: false
+        forward-delay: 0
