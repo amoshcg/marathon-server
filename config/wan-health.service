@@ -1,0 +1,14 @@
+# /etc/systemd/system/wan-health.service
+[Unit]
+Description=Switch to Wi-Fi WAN when the cable WAN has no internet
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+ExecStart=/usr/local/sbin/wan-health
+ExecStopPost=-/usr/sbin/ip route del default metric 50
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
